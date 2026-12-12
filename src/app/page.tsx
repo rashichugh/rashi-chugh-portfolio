@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+import { siteOrigin } from "@/lib/seo";
 import { Home } from "@/components/home";
 import { getProjects, getSiteContent } from "@/lib/content";
+
+export const metadata: Metadata = { alternates: { canonical: siteOrigin() } };
 
 export const dynamic = "force-dynamic";
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { defaultProjects, defaultSite } from "@/lib/default-content";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
@@ -14,7 +15,7 @@ function contentClient() {
   }
 }
 
-export async function getSiteContent(): Promise<SiteContent> {
+export const getSiteContent = cache(async function getSiteContent(): Promise<SiteContent> {
   const supabase = contentClient();
   if (!supabase) return defaultSite;
   const { data, error } = await supabase.from("site_settings").select("data").eq("id", 1).maybeSingle();
@@ -23,7 +24,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     return defaultSite;
   }
   return { ...defaultSite, ...(data.data as Partial<SiteContent>) };
-}
+});
 
 function mapProject(row: Record<string, unknown>): Project {
   return {
@@ -45,7 +46,7 @@ function mapProject(row: Record<string, unknown>): Project {
   };
 }
 
-export async function getProjects(includeDrafts = false): Promise<Project[]> {
+export const getProjects = cache(async function getProjects(includeDrafts = false): Promise<Project[]> {
   const supabase = contentClient();
   if (!supabase) return includeDrafts ? defaultProjects : defaultProjects.filter((p) => p.status === "published");
   let query = supabase.from("projects").select("*").order("sort_order").order("created_at");
@@ -53,12 +54,12 @@ export async function getProjects(includeDrafts = false): Promise<Project[]> {
   const { data, error } = await query;
   if (error) {
     console.error("[content] projects", error.message);
-    return defaultProjects;
+    return includeDrafts ? defaultProjects : defaultProjects.filter((project) => project.status === "published");
   }
   return (data ?? []).map((row) => mapProject(row as Record<string, unknown>));
-}
+});
 
-export async function getProject(slug: string, includeDraft = false): Promise<Project | null> {
+export const getProject = cache(async function getProject(slug: string, includeDraft = false): Promise<Project | null> {
   const supabase = contentClient();
   if (!supabase) {
     return defaultProjects.find((project) => project.slug === slug && (includeDraft || project.status === "published")) ?? null;
@@ -68,4 +69,4 @@ export async function getProject(slug: string, includeDraft = false): Promise<Pr
   const { data, error } = await query.maybeSingle();
   if (error || !data) return null;
   return mapProject(data as Record<string, unknown>);
-}
+});

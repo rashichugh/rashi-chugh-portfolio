@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import { MotionConfig } from "framer-motion";
 import { AdminProvider } from "@/components/admin-provider";
@@ -15,9 +16,10 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteOrigin()),
   title: { default: "Rashi Chugh — Graphic Designer & Motion Artist", template: "%s — Rashi Chugh" },
   description: "Graphic design, brand identities, illustration, motion graphics and video editing by Rashi Chugh, a visual designer based in Gurugram, India.",
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
   keywords: ["Rashi Chugh", "graphic designer", "motion graphics", "video editor", "brand identity", "Gurugram"],
   openGraph: {
     title: "Rashi Chugh — Making ideas look alive.",
@@ -43,6 +45,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Person", "@id": `${siteOrigin()}/#person`, name: "Rashi Chugh", url: siteOrigin(), jobTitle: "Graphic Designer & Motion Artist", sameAs: ["https://www.behance.net/rashichugh"] },
+            { "@type": "WebSite", "@id": `${siteOrigin()}/#website`, url: siteOrigin(), name: "Rashi Chugh — Portfolio", author: { "@id": `${siteOrigin()}/#person` } },
+          ],
+        }).replace(/</g, "\\u003c") }} />
         <MotionConfig reducedMotion="user">
           <DialogProvider>
             <AdminProvider context={admin}>
