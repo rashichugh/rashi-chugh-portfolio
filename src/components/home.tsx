@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Asterisk, Sparkles } from "lucide-react";
@@ -59,7 +60,7 @@ export function Home({ initialSite, initialProjects }: { initialSite: SiteConten
       <main id="top" className="home-page">
         <StickerTrail scope="home" />
         <section className="hero section-pad">
-          <motion.div className="hero-shape hero-shape-one" animate={{ rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: "linear" }} aria-hidden="true">✳</motion.div>
+          <motion.div className="hero-shape hero-shape-one" animate={{ rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: "linear" }} aria-hidden="true"><BrandMark /></motion.div>
           <motion.div className="hero-shape hero-shape-two" animate={{ y: [0, -12, 0], rotate: [8, 14, 8] }} transition={{ duration: 5, repeat: Infinity }} aria-hidden="true" />
           <div className="hero-copy">
             <motion.div className="hero-eyebrow" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}><span className="eyebrow-line" /><InlineText value={site.role} editing={isEditing} onChange={(role) => update({ role })} label="Professional roles" /></motion.div>

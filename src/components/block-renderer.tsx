@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X, ZoomIn } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -79,14 +80,14 @@ export function BlockRenderer({ blocks }: { blocks: ContentBlock[] }) {
           case "quote":
             return <blockquote className="content-quote" key={block.id}><span>“</span><p>{String(data.text ?? "")}</p>{data.author ? <cite>— {String(data.author)}</cite> : null}</blockquote>;
           case "callout":
-            return <aside className={`content-callout tone-${String(data.tone ?? "lime")}`} key={block.id}><span>✳</span><p>{String(data.text ?? "")}</p></aside>;
+            return <aside className={`content-callout tone-${String(data.tone ?? "lime")}`} key={block.id}><span><BrandMark /></span><p>{String(data.text ?? "")}</p></aside>;
           case "list": {
             const items = strings(data.items);
             const Tag = data.ordered ? "ol" : "ul";
             return <Tag className="content-list" key={block.id}>{items.map((item, index) => <li key={index}>{item}</li>)}</Tag>;
           }
           case "divider":
-            return <div className="content-divider" key={block.id}><span>✳</span></div>;
+            return <div className="content-divider" key={block.id}><span><BrandMark /></span></div>;
           case "link":
             return <a className="content-link" key={block.id} href={String(data.url ?? "#")} target="_blank" rel="noreferrer">{String(data.label ?? "View link")}<ArrowUpRight /></a>;
           case "columns":

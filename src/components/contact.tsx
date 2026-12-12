@@ -1,9 +1,11 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import { ArrowUpRight, CalendarDays, Check, Clock3, Linkedin, Mail, MapPin, Palette, Send, Video } from "lucide-react";
 import { DateTime } from "luxon";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { DatePicker } from "@/components/date-picker";
+import { CustomSelect } from "@/components/custom-select";
 import { SiteFooter } from "@/components/site-footer";
 import { StickerTrail } from "@/components/sticker-trail";
 import { ToyboxSticker } from "@/components/toybox-stickers";
@@ -25,6 +27,7 @@ export function Contact({ site }: { site: SiteContent }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
+  const [projectType, setProjectType] = useState("Brand identity");
   const [date, setDate] = useState(firstOpenDate);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
@@ -64,6 +67,7 @@ export function Contact({ site }: { site: SiteContent }) {
       const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || "Message could not be sent.");
       form.reset();
+      setProjectType("Brand identity");
       setMessageStatus({ type: "success", message: `Thanks — your note is on its way to Rashi. A confirmation was also sent to ${values.email}.` });
     } catch (error) {
       setMessageStatus({ type: "error", message: error instanceof Error ? error.message : "Message could not be sent." });
@@ -94,7 +98,7 @@ export function Contact({ site }: { site: SiteContent }) {
         <StickerTrail scope="contact" />
         <section className="contact-hero section-pad">
           <div className="contact-hero-copy">
-            <p className="section-kicker"><span>✳</span> SAY HELLO</p>
+            <p className="section-kicker"><span><BrandMark /></span> SAY HELLO</p>
             <h1>A project, a thought,<br /><em>or a tiny spark?</em></h1>
             <p>Tell Rashi what you’re making, or grab a relaxed 30-minute Google Meet to talk it through.</p>
             <div className="contact-direct-links">
@@ -119,7 +123,7 @@ export function Contact({ site }: { site: SiteContent }) {
                   <label><span>Your name</span><input name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name" /></label>
                   <label><span>Email address</span><input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@gmail.com" /></label>
                 </div>
-                <label><span>What kind of project?</span><select name="projectType" defaultValue="Brand identity"><option>Brand identity</option><option>Graphic design</option><option>Illustration</option><option>Motion graphics</option><option>Video editing</option><option>Something fun</option></select></label>
+                <label><span>What kind of project?</span><CustomSelect name="projectType" label="Project type" value={projectType} onChange={setProjectType} options={[{ value: "Brand identity", label: "Brand identity" }, { value: "Graphic design", label: "Graphic design" }, { value: "Illustration", label: "Illustration" }, { value: "Motion graphics", label: "Motion graphics" }, { value: "Video editing", label: "Video editing" }, { value: "Something fun", label: "Something fun" }]} /></label>
                 <label><span>Tell me a little about it</span><textarea name="message" required minLength={10} maxLength={3500} rows={6} placeholder="The idea, the timeline, the vibe — whatever you have so far." /></label>
                 <label className="contact-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
                 <div className="contact-submit-row"><button type="submit" className="contact-submit" disabled={messageStatus.type === "loading"}>{messageStatus.type === "loading" ? "Sending…" : "Send to Rashi"}<Send size={17} /></button><span>Your email is only used to reply to this enquiry.</span></div>

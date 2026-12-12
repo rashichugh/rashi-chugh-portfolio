@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { Dices, RotateCw, Sparkles, Sticker, Volume2, X } from "lucide-react";
@@ -128,14 +129,14 @@ export function InteractivePlayground() {
       <div className="playground-inner section-pad">
         <Reveal className="playground-heading capsule-heading">
           <div>
-            <p className="section-kicker light"><span>✳</span> RASHI’S STICKER CAPSULE CLUB</p>
+            <p className="section-kicker light"><span><BrandMark /></span> RASHI’S STICKER CAPSULE CLUB</p>
             <h2 id="playground-title">Crank. Pop.<br /><em>Stick them everywhere.</em></h2>
           </div>
           <p>Jumping capsules, {allStickerIds.length} designs, four rarities and lucky multi-drops. Every copy you win can be dragged from your sticker drawer onto the page.</p>
         </Reveal>
 
         <div className="capsule-layout">
-          <div className={`capsule-stage ${busy ? "is-dispensing" : ""}`} tabIndex={0} role="group" aria-label="Interactive 3D sticker capsule machine. Press Space to crank and S to make the inside capsules jump. Drag popped capsules to throw them." onKeyDown={onStageKeyDown}>
+          <div className={`capsule-stage ${busy ? "is-dispensing" : ""}`} tabIndex={0} role="group" aria-label="Interactive 3D sticker capsule machine. Press Space to crank and S to make the inside capsules jump. Drag to rotate the whole scene. Drag popped capsules to throw them." onKeyDown={onStageKeyDown}>
             <div className="capsule-stage-status"><span /> {sceneFailed ? "POCKET MODE" : busy ? "LUCKY DROP INCOMING…" : "THE CRANK IS READY"}</div>
             <span className="capsule-stage-count">{allStickerIds.length} DESIGNS · {unlockedCount} UNLOCKED</span>
             <div className="capsule-canvas-wrap">
@@ -184,7 +185,7 @@ export function InteractivePlayground() {
               })}
             </div>
             <button type="button" className="capsule-open-drawer" onClick={() => setDrawerOpen(true)}><Sticker size={16} /><span>Open sticker drawer</span><strong>{availableCopies} ready</strong></button>
-            <div className="capsule-collection-footer"><span>{unlockedCount} / {allStickerIds.length} unlocked · locked designs stay mysterious in your album.</span></div>
+            <div className="capsule-collection-footer"><span>{unlockedCount} / {allStickerIds.length} unlocked · your collection is auto-saved on this device.</span></div>
             <div className="capsule-sound-note"><Volume2 size={14} /><span>No sound. Just very satisfying little movements.</span></div>
           </aside>
         </div>

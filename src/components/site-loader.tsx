@@ -1,17 +1,24 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { StickerArt } from "@/components/sticker-art";
 
-const LOADER_KEY = "rashi-playful-loader-v2-seen";
+// Run on every full document load. Client-side route changes use RouteTransition instead.
+const MIN_LOADER_TIME = 4000;
+const REDUCED_MOTION_LOADER_TIME = 1200;
+const LOADER_SAFETY_TIME = 8000;
 const roles = ["GRAPHIC DESIGNER", "VIDEO EDITOR", "MOTION DESIGNER"];
 
 export function SiteLoader() {
   const reducedMotion = usePrefersReducedMotion();
   const [visible, setVisible] = useState(true);
   const [roleIndex, setRoleIndex] = useState(0);
+  const nameRevealed = useRef(false);
+  const pageLoaded = useRef(false);
+  const maybeExitRef = useRef<() => void>(() => {});
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const smoothX = useSpring(pointerX, { stiffness: 170, damping: 22 });
@@ -26,35 +33,46 @@ export function SiteLoader() {
   const stickerThreeY = useTransform(smoothY, (value) => value * -38);
 
   useEffect(() => {
-    if (sessionStorage.getItem(LOADER_KEY)) {
-      const seenTimer = window.setTimeout(() => setVisible(false), 0);
-      return () => window.clearTimeout(seenTimer);
-    }
     const started = performance.now();
+    const minimum = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? REDUCED_MOTION_LOADER_TIME : MIN_LOADER_TIME;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    pageLoaded.current = false;
+    nameRevealed.current = false;
     let finished = false;
     let exitTimer = 0;
-    const finish = () => {
-      if (finished) return;
+    const maybeExit = () => {
+      if (finished || !pageLoaded.current || !nameRevealed.current) return;
       finished = true;
-      const remaining = Math.max(0, 3000 - (performance.now() - started));
+      const remaining = Math.max(0, minimum - (performance.now() - started));
       exitTimer = window.setTimeout(() => {
-        sessionStorage.setItem(LOADER_KEY, "1");
         document.body.style.overflow = previousOverflow;
         setVisible(false);
       }, remaining);
     };
-    if (document.readyState === "complete") finish();
-    else window.addEventListener("load", finish, { once: true });
-    const safetyTimer = window.setTimeout(finish, 4500);
+    maybeExitRef.current = maybeExit;
+    const onLoad = () => { pageLoaded.current = true; maybeExit(); };
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    const safetyTimer = window.setTimeout(() => {
+      pageLoaded.current = true;
+      nameRevealed.current = true;
+      maybeExit();
+    }, LOADER_SAFETY_TIME);
     return () => {
-      window.removeEventListener("load", finish);
+      window.removeEventListener("load", onLoad);
       window.clearTimeout(safetyTimer);
       window.clearTimeout(exitTimer);
       document.body.style.overflow = previousOverflow;
+      maybeExitRef.current = () => {};
     };
   }, []);
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+    nameRevealed.current = true;
+    maybeExitRef.current();
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion || !visible) return;
@@ -87,7 +105,7 @@ export function SiteLoader() {
           <motion.div className="loader-sticker loader-sticker-three" style={{ x: stickerThreeX, y: stickerThreeY }} animate={reducedMotion ? undefined : { rotate: 360 }} transition={{ duration: 9, repeat: Infinity, ease: "linear" }}><StickerArt variant="spark" /></motion.div>
 
           <motion.div className="loader-center" style={{ x: nameX, y: nameY }}>
-            <motion.div className="loader-mark" initial={reducedMotion ? false : { scale: 0.7, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 180, damping: 15 }}>✳</motion.div>
+            <motion.div className="loader-mark" initial={reducedMotion ? false : { scale: 0.7, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 180, damping: 15 }}><BrandMark /></motion.div>
             <div className="loader-name" aria-label="Rashi">
               {"RASHI".split("").map((letter, index) => (
                 <span className="loader-letter-mask" key={`${letter}-${index}`} aria-hidden="true">
@@ -97,6 +115,11 @@ export function SiteLoader() {
                     animate={{ y: 0, rotate: 0 }}
                     whileHover={reducedMotion ? undefined : { y: -17, rotate: index % 2 ? 7 : -7, color: "#FF805C", transition: { duration: 0.18, delay: 0 } }}
                     whileTap={reducedMotion ? undefined : { scale: 0.86, transition: { duration: 0.12, delay: 0 } }}
+                    onAnimationComplete={() => {
+                      if (index !== "RASHI".length - 1 || nameRevealed.current) return;
+                      nameRevealed.current = true;
+                      maybeExitRef.current();
+                    }}
                     transition={{ delay: reducedMotion ? 0 : 0.12 + index * 0.085, duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
                   >{letter}</motion.span>
                 </span>
@@ -114,7 +137,7 @@ export function SiteLoader() {
           <span className="loader-interaction-note">MOVE YOUR CURSOR · TICKLE THE LETTERS</span>
           <div className="loader-progress-row">
             <span>LOADING A LITTLE FUN</span>
-            <div className="loader-progress"><motion.span initial={reducedMotion ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reducedMotion ? 0 : 2.85, ease: "linear" }} /></div>
+            <div className="loader-progress"><motion.span initial={reducedMotion ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reducedMotion ? 0 : MIN_LOADER_TIME / 1000 - 0.15, ease: "linear" }} /></div>
             <span>©26</span>
           </div>
         </motion.div>

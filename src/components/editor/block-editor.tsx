@@ -13,6 +13,7 @@ import { cryptoId } from "@/lib/default-content";
 import { uploadMedia } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 import { useDialog } from "@/components/dialog";
+import { CustomSelect } from "@/components/custom-select";
 import type { BlockType, ContentBlock } from "@/types/content";
 import { MediaField } from "./media-field";
 
@@ -137,7 +138,7 @@ function GalleryEditor({ block, update, isDemo }: { block: ContentBlock; update:
           <button type="submit">Add image</button>
         </form>
       ) : null}
-      <Field label="Layout"><select value={String(block.data.layout ?? "grid")} onChange={(e) => update({ layout: e.target.value })}><option value="grid">Even grid</option><option value="masonry">Editorial masonry</option></select></Field>
+      <Field label="Layout"><CustomSelect label="Gallery layout" value={String(block.data.layout ?? "grid")} onChange={(layout) => update({ layout })} options={[{ value: "grid", label: "Even grid" }, { value: "masonry", label: "Editorial masonry" }]} /></Field>
       <div className="gallery-editor-list">
         {images.map((src, index) => (
           <div className="gallery-editor-item" key={`${index}-${src.slice(0, 30)}`}>
@@ -164,11 +165,11 @@ function BlockFields({ block, update, isDemo }: { block: ContentBlock; update: (
   const data = block.data;
   switch (block.type) {
     case "heading":
-      return <div className="editor-two-col"><Field label="Heading"><input value={String(data.text ?? "")} onChange={(e) => update({ text: e.target.value })} /></Field><Field label="Level"><select value={Number(data.level ?? 2)} onChange={(e) => update({ level: Number(e.target.value) })}><option value={2}>Large · H2</option><option value={3}>Medium · H3</option><option value={4}>Small · H4</option></select></Field></div>;
+      return <div className="editor-two-col"><Field label="Heading"><input value={String(data.text ?? "")} onChange={(e) => update({ text: e.target.value })} /></Field><Field label="Level"><CustomSelect label="Heading level" value={String(data.level ?? 2)} onChange={(level) => update({ level: Number(level) })} options={[{ value: "2", label: "Large · H2" }, { value: "3", label: "Medium · H3" }, { value: "4", label: "Small · H4" }]} /></Field></div>;
     case "paragraph":
       return <RichTextField value={String(data.html ?? "")} onChange={(html) => update({ html })} label="Paragraph content" />;
     case "image":
-      return <><MediaField value={String(data.url ?? "")} onChange={(url) => update({ url })} isDemo={isDemo} label="Image" /><div className="editor-two-col"><Field label="Caption"><input value={String(data.caption ?? "")} onChange={(e) => update({ caption: e.target.value })} /></Field><Field label="Width"><select value={String(data.width ?? "wide")} onChange={(e) => update({ width: e.target.value })}><option value="normal">Text width</option><option value="wide">Wide</option><option value="full">Full bleed</option></select></Field></div></>;
+      return <><MediaField value={String(data.url ?? "")} onChange={(url) => update({ url })} isDemo={isDemo} label="Image" /><div className="editor-two-col"><Field label="Caption"><input value={String(data.caption ?? "")} onChange={(e) => update({ caption: e.target.value })} /></Field><Field label="Width"><CustomSelect label="Image width" value={String(data.width ?? "wide")} onChange={(width) => update({ width })} options={[{ value: "normal", label: "Text width" }, { value: "wide", label: "Wide" }, { value: "full", label: "Full bleed" }]} /></Field></div></>;
     case "gallery":
       return <GalleryEditor block={block} update={update} isDemo={isDemo} />;
     case "video":
@@ -176,7 +177,7 @@ function BlockFields({ block, update, isDemo }: { block: ContentBlock; update: (
     case "quote":
       return <><Field label="Quote"><textarea value={String(data.text ?? "")} onChange={(e) => update({ text: e.target.value })} rows={3} /></Field><Field label="Attribution (optional)"><input value={String(data.author ?? "")} onChange={(e) => update({ author: e.target.value })} /></Field></>;
     case "callout":
-      return <div className="editor-two-col"><Field label="Text"><textarea value={String(data.text ?? "")} onChange={(e) => update({ text: e.target.value })} rows={2} /></Field><Field label="Colour"><select value={String(data.tone ?? "lime")} onChange={(e) => update({ tone: e.target.value })}><option value="lime">Lime</option><option value="pink">Pink</option><option value="blue">Blue</option><option value="orange">Orange</option></select></Field></div>;
+      return <div className="editor-two-col"><Field label="Text"><textarea value={String(data.text ?? "")} onChange={(e) => update({ text: e.target.value })} rows={2} /></Field><Field label="Colour"><CustomSelect label="Callout colour" value={String(data.tone ?? "lime")} onChange={(tone) => update({ tone })} options={[{ value: "lime", label: "Lime" }, { value: "pink", label: "Pink" }, { value: "blue", label: "Blue" }, { value: "orange", label: "Orange" }]} /></Field></div>;
     case "list":
       return <><Field label="Items · one per line"><textarea value={list(data.items).join("\n")} onChange={(e) => update({ items: e.target.value.split("\n") })} rows={5} /></Field><label className="editor-check"><input type="checkbox" checked={Boolean(data.ordered)} onChange={(e) => update({ ordered: e.target.checked })} /> Numbered list</label></>;
     case "columns":

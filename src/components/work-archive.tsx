@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, Plus } from "lucide-react";
@@ -23,7 +24,7 @@ export function WorkArchive({ initialProjects, initialSite }: { initialProjects:
     <>
       <main className="work-page section-pad" id="top">
         <section className="work-hero">
-          <p className="section-kicker"><span>✳</span> THE WORK ARCHIVE</p>
+          <p className="section-kicker"><span><BrandMark /></span> THE WORK ARCHIVE</p>
           <h1>All the fun stuff.<br /><em>In one place.</em></h1>
           <div className="work-hero-bottom">
             <p>Identities, illustrations, social creatives, posters and things that move. Made with curiosity and a healthy dislike for boring.</p>
@@ -57,7 +58,7 @@ export function WorkArchive({ initialProjects, initialSite }: { initialProjects:
               ))}
             </AnimatePresence>
           </motion.div>
-          {filtered.length === 0 ? <div className="empty-state"><span>✳</span><h2>Nothing here yet.</h2><p>Try another filter, or make something new.</p></div> : null}
+          {filtered.length === 0 ? <div className="empty-state"><span><BrandMark /></span><h2>Nothing here yet.</h2><p>Try another filter, or make something new.</p></div> : null}
         </section>
       </main>
       <SiteFooter site={site} />

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, CalendarDays, Linkedin, Palette } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { ArrowUp, ArrowUpRight, CalendarDays, Linkedin, Palette } from "lucide-react";
 import Link from "next/link";
 import type { SiteContent } from "@/types/content";
 import { AvailabilityToggle } from "@/components/availability-toggle";
@@ -11,7 +12,7 @@ export function SiteFooter({ site, editing = false, onUpdate, angular = false }:
   return (
     <div className={angular ? "footer-shell footer-angular-shell" : "footer-shell"}>
       <footer className={`site-footer ${angular ? "is-angular" : ""}`} id="contact">
-        <div className="footer-scribble" aria-hidden="true">✳</div>
+        <div className="footer-scribble" aria-hidden="true"><BrandMark /></div>
         <div className="footer-content">
           <div className="footer-top">
             <p className="section-kicker light"><span>05</span> SAY HELLO</p>
@@ -24,10 +25,25 @@ export function SiteFooter({ site, editing = false, onUpdate, angular = false }:
               <a className="footer-email" href={`mailto:${site.email}`} data-cursor="EMAIL">{site.email}<ArrowUpRight /></a>
             )}
           </div>
-          <div className="footer-links-row">
-            <div className="footer-socials">
-              <a href={site.linkedinUrl} target="_blank" rel="noreferrer"><Linkedin size={18} /> LinkedIn <ArrowUpRight size={16} /></a>
-              <a href={site.behanceUrl} target="_blank" rel="noreferrer"><Palette size={18} /> Behance <ArrowUpRight size={16} /></a>
+          <div className={`footer-links-row ${editing && onUpdate ? "is-editing" : ""}`}>
+            <div className={`footer-socials ${editing && onUpdate ? "is-editing" : ""}`}>
+              {editing && onUpdate ? (
+                <>
+                  <div className="footer-social-edit">
+                    <span><Linkedin size={16} /> LinkedIn URL</span>
+                    <InlineText className="footer-social-url" value={site.linkedinUrl} editing onChange={(linkedinUrl) => onUpdate({ linkedinUrl })} label="LinkedIn profile URL" />
+                  </div>
+                  <div className="footer-social-edit">
+                    <span><Palette size={16} /> Behance URL</span>
+                    <InlineText className="footer-social-url" value={site.behanceUrl} editing onChange={(behanceUrl) => onUpdate({ behanceUrl })} label="Behance profile URL" />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <a href={site.linkedinUrl} target="_blank" rel="noreferrer"><Linkedin size={18} /> LinkedIn <ArrowUpRight size={16} /></a>
+                  <a href={site.behanceUrl} target="_blank" rel="noreferrer"><Palette size={18} /> Behance <ArrowUpRight size={16} /></a>
+                </>
+              )}
               <Link href={site.resumeUrl} target="_blank">Resume <ArrowUpRight size={16} /></Link>
             </div>
             {editing && onUpdate ? (
@@ -43,7 +59,7 @@ export function SiteFooter({ site, editing = false, onUpdate, angular = false }:
             <span>© {new Date().getFullYear()} Rashi Chugh</span>
             <span>Gurugram, India · <LocalTime /></span>
             <Link href="/auth" className="studio-login">Studio login</Link>
-            <a href="#top">Back to top ↑</a>
+            <a href="#top">Back to top <ArrowUp size={14} /></a>
           </div>
         </div>
       </footer>

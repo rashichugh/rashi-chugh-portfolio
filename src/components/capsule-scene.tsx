@@ -1,10 +1,11 @@
 "use client";
 
-import { ContactShadows, Decal, Environment, Html, Lightformer, RoundedBox, useTexture } from "@react-three/drei";
+import { Decal, Environment, Html, Lightformer, RoundedBox, useTexture } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { RigidBodyType } from "@dimforge/rapier3d-compat";
 import { BallCollider, CuboidCollider, Physics, RigidBody, type RapierRigidBody } from "@react-three/rapier";
-import { Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import * as THREE from "three";
 import { stickerTextureUrl, type StickerId } from "@/components/toybox-stickers";
 
@@ -83,18 +84,32 @@ function Crank({ onDispense, spinRef }: { onDispense: () => void; spinRef: React
 
 function JarColliders() {
   return (
-    <RigidBody type="fixed" colliders={false}>
+    <>
       <CuboidCollider args={[1.12, 0.08, 1.12]} position={[0, 1.46, 0]} />
       <CuboidCollider args={[1.02, 0.08, 1.02]} position={[0, 3.68, 0]} />
       {Array.from({ length: 12 }, (_, index) => {
         const angle = index / 12 * Math.PI * 2;
         return <CuboidCollider key={index} args={[0.34, 1.06, 0.07]} position={[Math.sin(angle) * 1.18, 2.56, Math.cos(angle) * 1.18]} rotation={[0, angle, 0]} />;
       })}
-    </RigidBody>
+    </>
+  );
+}
+
+function MachineColliders() {
+  return (
+    <>
+      {/* The orange housing and base are solid, not just decorative meshes. */}
+      <CuboidCollider args={[1.59, 0.775, 1.125]} position={[0, 0.48, 0]} />
+      <CuboidCollider args={[1.75, 0.17, 1.275]} position={[0, -0.36, 0]} />
+      <CuboidCollider args={[0.69, 0.32, 0.14]} position={[0, 0.38, 1.22]} />
+      <CuboidCollider args={[0.52, 0.14, 0.04]} position={[0, 0.32, 1.38]} />
+    </>
   );
 }
 
 function InsideCapsules({ bodies }: { bodies: React.MutableRefObject<Array<RapierRigidBody | null>> }) {
+  // These are dynamic physics objects, not draggable props. Stop their pointer
+  // events from falling through to the machine's view-rotation handler.
   return floatingCapsules.map((capsule, index) => (
     <RigidBody
       key={index}
@@ -110,7 +125,9 @@ function InsideCapsules({ bodies }: { bodies: React.MutableRefObject<Array<Rapie
       ccd
     >
       <BallCollider args={[0.3]} />
-      <Capsule color={capsule.color} accent={capsule.accent} radius={0.3} />
+      <group onPointerDown={(event) => event.stopPropagation()}>
+        <Capsule color={capsule.color} accent={capsule.accent} radius={0.3} />
+      </group>
     </RigidBody>
   ));
 }
@@ -195,9 +212,9 @@ function DroppedCapsule({ id, index, color, accent }: Drop) {
   );
 }
 
-function Machine({ onDispense, spinRef, reducedMotion }: { onDispense: () => void; spinRef: React.MutableRefObject<number>; reducedMotion: boolean }) {
+function Machine({ onDispense, spinRef, reducedMotion, onRotateStart }: { onDispense: () => void; spinRef: React.MutableRefObject<number>; reducedMotion: boolean; onRotateStart: (event: ThreeEvent<PointerEvent>) => void }) {
   return (
-    <group>
+    <group onPointerDown={onRotateStart}>
       <RoundedBox args={[3.5, 0.34, 2.55]} radius={0.13} smoothness={4} position={[0, -0.36, 0]} castShadow receiveShadow><meshPhysicalMaterial color="#DDF48B" roughness={0.28} clearcoat={0.65} /></RoundedBox>
       <RoundedBox args={[3.18, 1.55, 2.25]} radius={0.24} smoothness={5} position={[0, 0.48, 0]} castShadow receiveShadow>
         <meshPhysicalMaterial color="#FF805C" roughness={0.25} clearcoat={0.85} clearcoatRoughness={0.18} />
@@ -207,7 +224,7 @@ function Machine({ onDispense, spinRef, reducedMotion }: { onDispense: () => voi
       <RoundedBox args={[1.38, 0.64, 0.28]} radius={0.16} smoothness={4} position={[0, 0.38, 1.22]} castShadow><meshPhysicalMaterial color="#1D2923" roughness={0.32} clearcoat={0.4} /></RoundedBox>
       <RoundedBox args={[1.03, 0.28, 0.08]} radius={0.08} smoothness={3} position={[0, 0.32, 1.38]}><meshStandardMaterial color="#080D0A" roughness={0.85} /></RoundedBox>
       <mesh position={[0, 1.36, 0]} castShadow><cylinderGeometry args={[1.47, 1.47, 0.28, 48]} /><meshPhysicalMaterial color="#B9A7F9" roughness={0.24} clearcoat={0.75} /></mesh>
-      <mesh position={[0, 2.55, 0]} castShadow><sphereGeometry args={[1.43, 56, 40]} /><meshPhysicalMaterial color="#E9F3FF" roughness={0.04} transmission={reducedMotion ? 0 : 1} transparent={reducedMotion} opacity={reducedMotion ? 0.24 : 1} thickness={0.32} ior={1.46} clearcoat={1} envMapIntensity={1.2} attenuationColor="#AFC8FF" attenuationDistance={3} /></mesh>
+      <mesh position={[0, 2.55, 0]} castShadow onPointerDown={(event) => event.stopPropagation()}><sphereGeometry args={[1.43, 56, 40]} /><meshPhysicalMaterial color="#E9F3FF" roughness={0.04} transmission={reducedMotion ? 0 : 1} transparent={reducedMotion} opacity={reducedMotion ? 0.24 : 1} thickness={0.32} ior={1.46} clearcoat={1} envMapIntensity={1.2} attenuationColor="#AFC8FF" attenuationDistance={3} /></mesh>
       <mesh position={[0, 3.88, 0]} castShadow><cylinderGeometry args={[1.18, 1.28, 0.25, 48]} /><meshPhysicalMaterial color="#B9A7F9" roughness={0.24} clearcoat={0.8} /></mesh>
       <mesh position={[0, 4.08, 0]} castShadow><sphereGeometry args={[0.23, 24, 18]} /><meshPhysicalMaterial color="#FFCF54" roughness={0.2} clearcoat={0.8} /></mesh>
       <Crank onDispense={onDispense} spinRef={spinRef} />
@@ -215,20 +232,88 @@ function Machine({ onDispense, spinRef, reducedMotion }: { onDispense: () => voi
   );
 }
 
-function SceneContent({ running, reducedMotion, command, onCrank, onReveal }: Omit<SceneProps, "onReady" | "active"> & { running: boolean }) {
+function GroundShadow() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 128);
+    gradient.addColorStop(0, "rgba(62,44,98,.34)");
+    gradient.addColorStop(0.42, "rgba(62,44,98,.18)");
+    gradient.addColorStop(1, "rgba(62,44,98,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 256, 256);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+  }, []);
+
+  useEffect(() => () => texture?.dispose(), [texture]);
+  if (!texture) return null;
+  return (
+    <mesh position={[0, -1.025, 0.45]} rotation-x={-Math.PI / 2} scale={[4.4, 2.8, 1]}>
+      <planeGeometry args={[2, 2]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+function SceneContent({ running, reducedMotion, command, onCrank, onReveal, rotationRef }: Omit<SceneProps, "onReady" | "active"> & { running: boolean; rotationRef: React.MutableRefObject<number> }) {
   const [drops, setDrops] = useState<Drop[]>([]);
   const spinRef = useRef(0);
   const insideBodies = useRef<Array<RapierRigidBody | null>>([]);
+  const rotationDrag = useRef<{ pointerId: number; clientX: number; rotation: number } | null>(null);
+  const cameraTarget = useRef(new THREE.Vector3(0, 1.45, 0.2));
+  const cameraBase = useRef(new THREE.Vector3(5.1, 3.7, 7.7));
+  const cameraOffset = useRef(new THREE.Vector3());
   const lastCommand = useRef(0);
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const size = useThree((state) => state.size);
 
+  const updateCamera = useCallback(() => {
+    const target = cameraTarget.current;
+    const offset = cameraOffset.current.copy(cameraBase.current).sub(target);
+    const radius = Math.hypot(offset.x, offset.z);
+    const angle = Math.atan2(offset.x, offset.z) + rotationRef.current;
+    camera.position.set(target.x + Math.sin(angle) * radius, cameraBase.current.y, target.z + Math.cos(angle) * radius);
+    camera.lookAt(target);
+  }, [camera, rotationRef]);
+
+  useFrame(() => updateCamera());
+
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      const drag = rotationDrag.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      rotationRef.current = drag.rotation + (event.clientX - drag.clientX) * 0.012;
+    };
+    const onEnd = (event: PointerEvent) => {
+      if (rotationDrag.current?.pointerId === event.pointerId) rotationDrag.current = null;
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+    };
+  }, [rotationRef]);
+
+  const onRotateStart = (event: ThreeEvent<PointerEvent>) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    rotationDrag.current = { pointerId: event.pointerId, clientX: event.clientX, rotation: rotationRef.current };
+  };
+
   useEffect(() => {
     const position: [number, number, number] = size.width < 600 ? [5.8, 4.1, 9.4] : [5.1, 3.7, 7.7];
-    camera.position.set(...position);
-    camera.lookAt(0, 1.45, 0.2);
+    cameraBase.current.set(...position);
+    updateCamera();
     camera.updateProjectionMatrix();
-  }, [camera, size.width]);
+  }, [camera, size.width, updateCamera]);
 
   useEffect(() => {
     if (!command || command.id === lastCommand.current) return;
@@ -275,9 +360,15 @@ function SceneContent({ running, reducedMotion, command, onCrank, onReveal }: Om
           <Lightformer form="circle" intensity={2} color="#F3BAD1" position={[4, 2, 1]} rotation-y={-Math.PI / 2} scale={[4, 4, 1]} />
         </Environment>
         <group position={[0, -0.45, 0]}>
-          <Machine onDispense={onCrank} spinRef={spinRef} reducedMotion={reducedMotion} />
           <Physics gravity={[0, -9.81, 0]} paused={!running} timeStep={1 / 60}>
-            <JarColliders />
+            <RigidBody type="fixed" colliders={false} name="capsule-machine-body">
+              <Machine onDispense={onCrank} spinRef={spinRef} reducedMotion={reducedMotion} onRotateStart={onRotateStart} />
+              <MachineColliders />
+            </RigidBody>
+            {/* The bowl stays fixed in physics space; the camera orbit rotates the whole view without imparting impulses. */}
+            <RigidBody type="fixed" colliders={false} name="capsule-bowl-colliders">
+              <JarColliders />
+            </RigidBody>
             <InsideCapsules bodies={insideBodies} />
             <RigidBody type="fixed" colliders={false}>
               <CuboidCollider args={[3.2, 0.12, 3]} position={[0, -0.56, 1.25]} />
@@ -289,7 +380,12 @@ function SceneContent({ running, reducedMotion, command, onCrank, onReveal }: Om
             {drops.map((drop) => <DroppedCapsule key={drop.id} {...drop} />)}
           </Physics>
         </group>
-        <ContactShadows position={[0, -1.03, 0.6]} opacity={0.34} scale={11} blur={2.4} far={6} resolution={256} frames={1} color="#3E2C62" />
+        {/* Oversized, background-matched ground keeps its edges out of the camera frustum. */}
+        <mesh position={[0, -1.04, 0]} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[200, 200]} />
+          <meshBasicMaterial color="#B9A7F9" toneMapped={false} />
+        </mesh>
+        <GroundShadow />
       </Suspense>
     </>
   );
@@ -299,6 +395,7 @@ export default function CapsuleScene(props: SceneProps) {
   const [awake, setAwake] = useState(true);
   const [interacting, setInteracting] = useState(false);
   const sleepTimer = useRef(0);
+  const machineRotation = useRef(0);
   const running = props.active && (awake || interacting);
 
   const wake = useCallback((duration = 3200) => {
@@ -306,6 +403,16 @@ export default function CapsuleScene(props: SceneProps) {
     window.clearTimeout(sleepTimer.current);
     sleepTimer.current = window.setTimeout(() => setAwake(false), duration);
   }, []);
+
+  const rotateMachine = useCallback((amount: number) => {
+    machineRotation.current += amount;
+    wake(props.reducedMotion ? 1200 : 2600);
+  }, [props.reducedMotion, wake]);
+
+  const resetMachineRotation = useCallback(() => {
+    machineRotation.current = 0;
+    wake(props.reducedMotion ? 1200 : 2600);
+  }, [props.reducedMotion, wake]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => wake(props.reducedMotion ? 1800 : 3600));
@@ -342,8 +449,14 @@ export default function CapsuleScene(props: SceneProps) {
           props.onReady();
         }}
       >
-        <SceneContent {...props} running={running} />
+        <SceneContent {...props} running={running} rotationRef={machineRotation} />
       </Canvas>
+      <div className="capsule-rotation-controls" aria-label="Environment rotation controls">
+        <span>DRAG TO ROTATE VIEW</span>
+        <button type="button" onClick={() => rotateMachine(-Math.PI / 8)} aria-label="Rotate environment left"><ArrowLeft size={14} /></button>
+        <button type="button" onClick={() => rotateMachine(Math.PI / 8)} aria-label="Rotate environment right"><ArrowRight size={14} /></button>
+        <button type="button" className="capsule-rotation-reset" onClick={resetMachineRotation} aria-label="Reset environment rotation"><RotateCcw size={12} /><span>Reset</span></button>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -30,7 +31,7 @@ export function SiteHeader({ site }: { site: SiteContent }) {
   return (
     <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
       <Link href="/" className="brand" aria-label="Rashi Chugh, home" onClick={() => setOpen(false)}>
-        <span className="brand-flower">✳</span>
+        <span className="brand-flower"><BrandMark /></span>
         <span>RASHI</span>
         <sup>®</sup>
       </Link>

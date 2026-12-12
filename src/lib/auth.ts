@@ -1,3 +1,4 @@
+import { isAllowedAdmin } from "@/lib/admin-access";
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -16,14 +17,8 @@ export async function getAdminContext(): Promise<AdminContext> {
     if (!supabase) return { isAdmin: false, isDemo: false, authEnabled: true, email: null };
     const { data: { user } } = await supabase.auth.getUser();
     if (!user?.email) return { isAdmin: false, isDemo: false, authEnabled: true, email: null };
-    const admin = createSupabaseAdminClient();
-    const { data } = await admin
-      .from("allowed_admins")
-      .select("email")
-      .eq("email", user.email.toLowerCase())
-      .eq("active", true)
-      .maybeSingle();
-    return { isAdmin: Boolean(data), isDemo: false, authEnabled: true, email: user.email };
+    const isAdmin = await isAllowedAdmin(user.email);
+    return { isAdmin, isDemo: false, authEnabled: true, email: user.email };
   } catch (error) {
     console.error("[auth] Unable to resolve admin", error);
     return { isAdmin: false, isDemo: false, authEnabled: true, email: null };

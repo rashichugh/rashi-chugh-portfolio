@@ -2,7 +2,6 @@
 
 import { ArrowRight, Check, LoaderCircle, Mail } from "lucide-react";
 import { useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function AuthForm({ next = "/" }: { next?: string }) {
   const [email, setEmail] = useState("");
@@ -14,12 +13,13 @@ export function AuthForm({ next = "/" }: { next?: string }) {
     setState("loading");
     setMessage("");
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim().toLowerCase(),
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      const response = await fetch("/api/auth/magic-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), next }),
       });
-      if (error) throw error;
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "Could not send sign-in link");
       setState("sent");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not send sign-in link");
@@ -36,8 +36,8 @@ export function AuthForm({ next = "/" }: { next?: string }) {
       <label htmlFor="email">Admin email</label>
       <div><Mail size={18} /><input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" /></div>
       <button className="button button-lime" disabled={state === "loading"}>{state === "loading" ? <LoaderCircle className="spin" size={18} /> : null} Send magic link <ArrowRight size={18} /></button>
-      {message ? <p className="field-error">{message}</p> : null}
-      <p>No password needed. Only emails on the admin allowlist can edit.</p>
+      {message ? <p className="field-error" role="alert">{message}</p> : null}
+      <p>No password needed. Only active emails on the admin allowlist can receive a sign-in link.</p>
     </form>
   );
 }

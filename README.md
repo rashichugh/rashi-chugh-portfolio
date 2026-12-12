@@ -6,24 +6,27 @@ A colourful, playful portfolio for **Rashi Chugh**, built with **Next.js App Rou
 
 ### Public portfolio
 
-- **Home** — animated hero, four featured projects, the interactive 3D Sticker Capsule Club, visible sticker artwork and an angular/parallax contact footer.
+- **Home** — animated hero, four featured projects, the interactive 3D Sticker Capsule Club, visible sticker artwork and an angular contact footer without parallax.
 - **About (`/about`)** — a dedicated editable page with Rashi’s introduction, Everyday Toolkit, services, work experience and education.
 - **Contact (`/contact`)** — separate project-enquiry and Google Meet modes, direct email/social links, visitor-local slot labels and honest delivery status.
 - **Work archive** — category filters and a responsive project grid. Work entries are individual case studies rather than permanent discipline groupings.
 - **Project pages** — image-led case studies, galleries, lightboxes, custom video controls and external embeds.
 - **36 original sticker designs** — inline SVG artwork across four packs, used in the loader, page decorations, capsule machine and collectible reveals.
-- **Motion and accessibility** — interactive session loader, immediate custom-cursor tracking, coordinated route transitions, spring reveals, keyboard controls, reduced-motion support and responsive mobile navigation.
+- **Motion and accessibility** — initial loader on every full page load, immediate custom-cursor tracking, coordinated route transitions, spring reveals, keyboard controls, reduced-motion support and responsive mobile navigation.
 - Local fonts, images, video and resume; the core portfolio does not depend on third-party asset CDNs at runtime.
 
 ### 3D Sticker Capsule Club
 
 The old Wallpaper Studio has been removed. The Home playground is now a glass-domed capsule machine built with React Three Fiber, Drei and Rapier:
 
-- Drag to orbit the machine, click its 3D crank, or use **Turn the crank**.
+- Drag the solid machine body or use the Lucide rotation controls to orbit the whole environment. Click its 3D crank or use **Turn the crank**.
+- Balls inside the glass are physics-only: gravity, collisions, cranking and shaking move them. Pointer barriers on the glass and internal capsules prevent direct grabbing and accidental view rotation. Popped-out capsules remain grabbable and throwable.
+- Fixed bowl colliders keep capsules contained during fast view rotation; the ground appears seamless.
 - A rigid-body capsule drops and tumbles out before a randomized sticker reveal and confetti burst.
 - **Give it a shake** moves the capsules inside the chamber.
 - With the stage focused, **Space** or **Enter** cranks and **S** shakes.
-- The collection holds up to 18 drops in `localStorage`, shows the latest six, reopens collected stickers and can be cleared.
+- Won stickers and page placements persist in `localStorage`, including placement rotation and scale. Duplicate-aware inventory supports placing collected copies without replaying.
+- Dragging a sticker closes the drawer and restores it after the drag ends. Placed stickers have move, rotate, scale and remove controls that remain usable with the drawer closed.
 - The scene mounts near the viewport, pauses offscreen, adapts its rendering quality and respects reduced motion.
 - A playable non-WebGL fallback keeps dispensing and collection available.
 - There is intentionally no sound.
@@ -41,15 +44,16 @@ The old Wallpaper Studio has been removed. The Home playground is now a glass-do
 - Full project block editor with drag-and-drop ordering, duplicate, hide/show and delete.
 - Eleven block types: heading, rich text, image, grid/masonry gallery, video/embed, quote, callout, list, two-column text, button link and divider.
 - Image/video uploads through Supabase Storage in production, plus direct URL inputs for images, galleries and videos.
-- Supabase magic-link authentication with an email allowlist.
+- Supabase magic-link authentication with a server-verified active email allowlist, checked both before requesting a link and after exchanging it.
+- Custom dropdown menus in Contact and Studio preserve the site’s visual language.
 
 ## Run locally
 
 Requirements: Node.js 20.9+ and npm.
 
 ```bash
-npm install
-cp .env.example .env.local
+npm ci
+# Create .env.local with the environment variables documented below.
 npm run dev
 ```
 
@@ -81,6 +85,18 @@ In **Supabase → Authentication → URL Configuration**, add:
 - Local redirect, if needed: `http://localhost:3000/auth/callback`.
 
 Ensure the Email provider and magic-link sign-in are enabled. The seed allowlists `rashichugh610@gmail.com`; to sign in, Rashi opens **Studio login** in the footer (or `/auth`), enters that email, and opens the magic link sent by Supabase. After the callback returns to the portfolio, the bottom-left **Studio** chip appears for that authenticated, allowlisted account only. She can sign out from the same Studio menu. Other visitors and authenticated emails not present/active in `allowed_admins` do not receive editing controls or write access.
+
+### Admin login enforcement
+
+- The form posts to `POST /api/auth/magic-link`; it no longer calls Supabase OTP directly from the browser.
+- The server trims and lowercases the email, then queries `allowed_admins` for a matching row with `active = true` before requesting a magic link. Store allowlist emails in lowercase.
+- Unlisted or inactive addresses receive **403** and “This email is not authorized for Studio access.” No OTP request is made for those addresses by this endpoint.
+- Invalid email input returns **400**. Failed allowlist verification fails closed with **503**, and repeated requests are rate-limited.
+- The callback rechecks the authenticated user against the active allowlist. Unauthorized sessions are signed out; protected editor APIs independently verify admin access.
+- Return paths are restricted to local paths to prevent external redirects.
+- The service-role key and allowlist queries remain server-side; the browser cannot read the allowlist.
+
+This enforcement covers the portfolio login endpoint and callback. It does not change the Supabase project's global Auth signup settings or install an Auth hook. If direct requests to Supabase Auth must also reject non-admin signups, configure that policy separately in Supabase.
 
 ### 3. Add Supabase environment variables
 
@@ -211,6 +227,7 @@ src/
     about/                Dedicated About route
     contact/              Dedicated Contact route
     api/contact/          Slots, message and Meet server endpoints
+    api/auth/magic-link/   Allowlist-gated magic-link request endpoint
     auth/                 Supabase authentication
   components/
     editor/               Block editor and media fields
@@ -225,6 +242,7 @@ src/
     project-detail.tsx    Project display and publishing controls
     block-renderer.tsx    Public block layouts and lightbox
   lib/
+    admin-access.ts       Shared active-allowlist check and safe return paths
     booking.ts            IST rules, slot generation and revalidation
     google.ts             Server-only OAuth, Calendar, Meet and Gmail
     contact-security.ts   Validation, honeypots and rate limits
@@ -241,6 +259,12 @@ public/
   resume/                 Downloadable resume
 ```
 
+## Page-transition sequencing
+
+`src/components/route-transition.tsx` uses explicit covering, navigating and revealing phases. Navigation begins when the orange cover animation completes, rather than after a fixed timer. The cover stays in place while React's navigation transition is pending; after the destination commits, two animation frames precede the reveal. Repeated navigation clicks are blocked during the wipe.
+
+The route cover/reveal durations remain **0.38 s / 0.68 s**, with reduced-motion support. This is separate from the full-load name-reveal loader, whose normal minimum remains **4 seconds**.
+
 ## Verification
 
 ```bash
@@ -251,6 +275,14 @@ npm audit
 ```
 
 The current implementation passes lint, typecheck and the optimized production build. Browser/API QA is saved at `../research/capsule-pages-qa.cjs` and `../research/capsule-pages-qa.json`. It covers WebGL rendering, crank and keyboard dispensing, confetti, reload persistence, About reveals, Contact tabs and slot selection, sitemap routes, mobile overflow, a centered in-viewport mobile sticker reveal and the expected unconfigured `503` responses. Live Google delivery still requires the credential-based checklist above; OAuth secrets are not included in this project.
+
+### Latest change verification
+
+- Lint, TypeScript (during the production build), production build and whitespace checks passed after the login changes.
+- A real request to the new endpoint with an unlisted test address returned **403**; malformed email input returned **400**.
+- Actual magic-link delivery and the complete email-to-callback flow have not been tested in this pass.
+- The page-transition change passed static/build checks; a fresh browser timing check is still pending.
+- Live Google delivery, independent Supabase magic-link testing and Vercel deployment remain pending; no delivery success is simulated.
 
 ## Content note
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand-mark";
 import { GraduationCap, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin-provider";
@@ -97,7 +98,7 @@ export function About({ initialSite }: { initialSite: SiteContent }) {
               <div className="collage-small"><img src="/images/projects/illustrations-02.webp" alt="Character illustration by Rashi" /></div>
               <div className="collage-note">also fluent in<br /><strong>“one last tweak”</strong></div>
               <div className="collage-sticker" aria-hidden="true"><StickerArt variant="wow" /></div>
-              <div className="collage-star" aria-hidden="true">✳</div>
+              <div className="collage-star" aria-hidden="true"><BrandMark /></div>
             </Reveal>
           </div>
           <Reveal className="tools-row">
