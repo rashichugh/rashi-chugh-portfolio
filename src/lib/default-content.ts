@@ -14,7 +14,7 @@ export const defaultSite: SiteContent = {
   phone: "+91 97283 26661",
   linkedinUrl: "https://www.linkedin.com/in/rashi-chugh-298430423/",
   behanceUrl: "https://www.behance.net/rashichugh",
-  resumeUrl: "/resume/rashi-chugh-resume.pdf",
+  resumeUrl: "",
   profileImage: "/images/profile/rashi-portrait.webp",
   aboutTitle: "Curious by nature. Colourful by choice.",
   aboutBody:

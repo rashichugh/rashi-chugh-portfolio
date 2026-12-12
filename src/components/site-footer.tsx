@@ -1,5 +1,6 @@
 "use client";
 
+import { ResumeLink } from "@/components/resume-link";
 import { BrandMark } from "@/components/brand-mark";
 import { ArrowUp, ArrowUpRight, CalendarDays, Linkedin, Palette } from "lucide-react";
 import Link from "next/link";
@@ -44,7 +45,7 @@ export function SiteFooter({ site, editing = false, onUpdate, angular = false }:
                   <a href={site.behanceUrl} target="_blank" rel="noreferrer"><Palette size={18} /> Behance <ArrowUpRight size={16} /></a>
                 </>
               )}
-              <Link href={site.resumeUrl} target="_blank">Resume <ArrowUpRight size={16} /></Link>
+              <ResumeLink site={site} onUpdate={onUpdate} />
             </div>
             {editing && onUpdate ? (
               <div className="footer-availability is-editing">

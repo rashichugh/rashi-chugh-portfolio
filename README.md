@@ -289,3 +289,9 @@ The current implementation passes lint, typecheck and the optimized production b
 Project imagery, motion pieces, resume content and profile photography come from Rashi’s supplied documents and her Behance profile: [behance.net/rashichugh](https://www.behance.net/rashichugh). Project descriptions avoid invented metrics, testimonials or client outcomes.
 
 Default toolkit brand-vector paths are bundled from Simple Icons (CC0); product marks remain the property of their respective owners. Custom toolkit SVGs are stored with the site content rather than fetched at runtime.
+
+## Resume link and cursor layers
+
+In Studio edit mode, the footer Resume control accepts only HTTPS Google Drive file-sharing links. Paste the Drive link, set Drive sharing to **Anyone with the link · Viewer**, and choose **Save resume link**. The editor appears on all pages with a footer. Saving uses an admin-protected endpoint; blank values hide the public Resume link. Legacy local-PDF links are not displayed, and the bundled PDF is no longer used as a fallback. Actual Drive sharing permissions must be configured in Drive; URL validation does not verify document access.
+
+Cursor stacking: initial loader `12000`, cursor ring/dot `12001`/`12002`, route-transition overlay `12003`. Reduced-motion and touch behavior are unchanged.

@@ -193,12 +193,12 @@ textarea { resize: vertical; }
 .app-dialog-confirm:hover { background: var(--lime); color: var(--ink); transform: translateY(-2px); }
 .app-dialog.is-danger .app-dialog-confirm { background: #A94336; color: var(--paper); box-shadow: 3px 3px 0 var(--pink); }
 .app-dialog.is-danger .app-dialog-confirm:hover { background: #89352C; }
-.custom-cursor { position: fixed; z-index: 9999; top: -18px; left: -18px; width: 36px; height: 36px; display: grid; place-items: center; pointer-events: none; }
+.custom-cursor { position: fixed; z-index: 12001; top: -18px; left: -18px; width: 36px; height: 36px; display: grid; place-items: center; pointer-events: none; }
 .cursor-ring { position: absolute; inset: 0; background: rgba(245,240,230,.1); border: 2px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 1px var(--ink), 0 2px 8px rgba(0,0,0,.2); }
 .custom-cursor.on-dark .cursor-ring { background: rgba(29,41,35,.12); border-color: var(--paper); box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 1px var(--ink), 0 2px 8px rgba(0,0,0,.3); }
 .cursor-label { position: absolute; top: 46px; left: 50%; padding: 5px 8px; background: var(--ink); color: var(--paper); border: 1px solid rgba(245,240,230,.7); border-radius: 100px; box-shadow: 0 0 0 1px rgba(29,41,35,.35), 0 4px 14px rgba(29,41,35,.2); font-size: 8px; font-weight: 800; letter-spacing: .09em; white-space: nowrap; transform: translateX(-50%); }
 .custom-cursor.on-dark .cursor-label { background: var(--paper); color: var(--ink); border-color: var(--ink); }
-.cursor-dot { position: fixed; z-index: 10000; top: -5px; left: -5px; width: 10px; height: 10px; pointer-events: none; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--paper), 0 2px 6px rgba(0,0,0,.35); }
+.cursor-dot { position: fixed; z-index: 12002; top: -5px; left: -5px; width: 10px; height: 10px; pointer-events: none; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--paper), 0 2px 6px rgba(0,0,0,.35); }
 .cursor-dot.on-dark { background: var(--lime); border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--paper), 0 2px 6px rgba(0,0,0,.35); }
 .custom-cursor.is-native, .cursor-dot.is-native { display: none; }
 @media (pointer: fine) {
@@ -890,7 +890,7 @@ ol.content-list { list-style: decimal outside; }
 .loader-progress-row { position: absolute; z-index: 2; right: 30px; bottom: 28px; left: 30px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
 .loader-progress { height: 2px; overflow: hidden; background: rgba(29,41,35,.22); }
 .loader-progress > span { display: block; width: 100%; height: 100%; background: var(--ink); transform-origin: left; }
-.page-wipe.route-transition-overlay { position: fixed; z-index: 9000; inset: 0; display: grid; place-items: center; background: var(--orange); color: var(--ink); pointer-events: none; }
+.page-wipe.route-transition-overlay { position: fixed; z-index: 12003; inset: 0; display: grid; place-items: center; background: var(--orange); color: var(--ink); pointer-events: none; }
 .route-transition-mark { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .route-transition-mark > span { color: var(--lime); font-size: clamp(50px,7vw,90px); line-height: 1; -webkit-text-stroke: 1px var(--ink); }
 .route-transition-mark > strong { font-size: clamp(48px,9vw,128px); line-height: .9; letter-spacing: -.07em; }
@@ -1590,3 +1590,11 @@ body:has(.save-indicator) .sticker-drawer-toggle { bottom: 76px; }
   .capsule-rotation-controls > span { display: none; }
   .custom-select-menu { max-height: 220px; }
 }
+
+/* Initial loader (12000) < cursor (12001–2) < route wipe (12003). */
+.resume-link-editor { min-width: 240px; max-width: 420px; }
+.resume-link-editor label { display: grid; gap: 8px; }
+.resume-link-editor input { width: 100%; padding: 10px 12px; border: 1px solid var(--paper); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 12px; }
+.resume-link-editor input:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.resume-link-editor small { display: block; font-size: 11px; line-height: 1.5; }
+.resume-link-editor > div { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 8px; }
