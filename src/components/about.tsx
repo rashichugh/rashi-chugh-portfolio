@@ -83,7 +83,7 @@ export function About({ initialSite }: { initialSite: SiteContent }) {
   return (
     <>
       {isEditing ? <SaveIndicator state={saveState} onSave={() => void performSave(site)} /> : null}
-      <main id="top" className="about-page-main">
+      <main tabIndex={-1} id="top" className="about-page-main">
         <StickerTrail scope="about" />
         <section className="about-section section-pad" id="about">
           <div className="about-grid">

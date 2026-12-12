@@ -227,7 +227,7 @@ export function StickerDrawer() {
 
   return (
     <>
-      <div className={`sticker-placement-layer ${drawerOpen ? "is-arranging" : ""}`} aria-label="Your placed page stickers">
+      <div className={`sticker-placement-layer ${drawerOpen ? "is-arranging" : ""}`} role="group" aria-label="Your placed page stickers">
         {currentPlacements.map((placed) => (
           <div
             className={`placed-page-sticker rarity-${getStickerRarity(placed.stickerId)} ${drag?.placementId === placed.instanceId ? "is-dragging" : ""} ${rotate?.placementId === placed.instanceId ? "is-rotating" : ""} ${scaleDrag?.placementId === placed.instanceId ? "is-scaling" : ""}`}

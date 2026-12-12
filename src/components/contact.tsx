@@ -94,7 +94,7 @@ export function Contact({ site }: { site: SiteContent }) {
 
   return (
     <>
-      <main className="contact-page-main" id="top">
+      <main className="contact-page-main" tabIndex={-1} id="top">
         <StickerTrail scope="contact" />
         <section className="contact-hero section-pad">
           <div className="contact-hero-copy">

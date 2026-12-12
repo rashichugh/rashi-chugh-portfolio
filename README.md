@@ -295,3 +295,7 @@ Default toolkit brand-vector paths are bundled from Simple Icons (CC0); product 
 In Studio edit mode, the footer Resume control accepts only HTTPS Google Drive file-sharing links. Paste the Drive link, set Drive sharing to **Anyone with the link · Viewer**, and choose **Save resume link**. The editor appears on all pages with a footer. Saving uses an admin-protected endpoint; blank values hide the public Resume link. Legacy local-PDF links are not displayed, and the bundled PDF is no longer used as a fallback. Actual Drive sharing permissions must be configured in Drive; URL validation does not verify document access.
 
 Cursor stacking: initial loader `12000`, cursor ring/dot `12001`/`12002`, route-transition overlay `12003`. Reduced-motion and touch behavior are unchanged.
+
+## Accessibility and responsive polish
+
+Includes a keyboard skip link, improved mobile-navigation semantics/Escape handling, stronger text contrast and focus indicators, mobile form sizing, and narrow-layout overflow fixes. See `ACCESSIBILITY-QA.md` for tested viewport sizes, results and limitations. This pass covers public routes; signed-in Studio and real-device/screen-reader testing remain separate follow-up work.

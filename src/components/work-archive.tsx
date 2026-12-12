@@ -22,7 +22,7 @@ export function WorkArchive({ initialProjects, initialSite }: { initialProjects:
 
   return (
     <>
-      <main className="work-page section-pad" id="top">
+      <main className="work-page section-pad" tabIndex={-1} id="top">
         <section className="work-hero">
           <p className="section-kicker"><span><BrandMark /></span> THE WORK ARCHIVE</p>
           <h1>All the fun stuff.<br /><em>In one place.</em></h1>

@@ -115,7 +115,7 @@ export function ProjectDetail({ initialProject, initialProjects, site, isNew = f
 
   return (
     <>
-      <main className="project-page" id="top" style={{ "--project-accent": project.accent, "--project-foreground": getContrastForeground(project.accent) } as React.CSSProperties}>
+      <main className="project-page" tabIndex={-1} id="top" style={{ "--project-accent": project.accent, "--project-foreground": getContrastForeground(project.accent) } as React.CSSProperties}>
         {isEditing ? (
           <div className="project-save-bar" data-no-cursor>
             <div><span className={`save-state-dot ${saveState}`} />{creating ? "Creating a new project" : `Editing · ${project.title}`}<small>{saveState === "unsaved" ? "Unsaved changes" : saveState === "saved" ? "Saved" : saveState === "error" ? "Save error" : project.status}</small></div>

@@ -15,7 +15,7 @@ export default async function AuthPage({ searchParams }: { searchParams: Promise
   const { next } = await searchParams;
   if (admin.isAdmin) redirect(safeAdminNext(next));
   return (
-    <main className="auth-page section-pad" id="top">
+    <main className="auth-page section-pad" tabIndex={-1} id="top">
       <div className="auth-art" aria-hidden="true"><span><BrandMark /></span><span><BrandMark /></span><span>●</span></div>
       <section>
         <Link href="/" className="back-link"><ArrowLeft size={15} /> Back to portfolio</Link>

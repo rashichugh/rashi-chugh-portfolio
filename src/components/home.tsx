@@ -57,7 +57,7 @@ export function Home({ initialSite, initialProjects }: { initialSite: SiteConten
   return (
     <>
       {isEditing ? <SaveIndicator state={saveState} onSave={() => void performSave(site)} /> : null}
-      <main id="top" className="home-page">
+      <main tabIndex={-1} id="top" className="home-page">
         <StickerTrail scope="home" />
         <section className="hero section-pad">
           <motion.div className="hero-shape hero-shape-one" animate={{ rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: "linear" }} aria-hidden="true"><BrandMark /></motion.div>

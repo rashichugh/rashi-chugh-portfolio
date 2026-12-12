@@ -1598,3 +1598,39 @@ body:has(.save-indicator) .sticker-drawer-toggle { bottom: 76px; }
 .resume-link-editor input:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 .resume-link-editor small { display: block; font-size: 11px; line-height: 1.5; }
 .resume-link-editor > div { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 8px; }
+
+/* Accessibility polish: retain the palette while keeping text readable. */
+.skip-link { position: fixed; top: 12px; left: 12px; z-index: 12004; padding: 14px 20px; background: var(--ink); color: var(--paper); border: 2px solid var(--paper); border-radius: 10px; transform: translateY(-180%); font-weight: 700; }
+.skip-link:focus { transform: translateY(0); }
+main[id="top"] { scroll-margin-top: 110px; }
+.site-footer .section-kicker.light, .site-footer .section-kicker.light > span, .footer-top h2 em { color: var(--ink); }
+.site-footer .studio-login { opacity: 1; }
+.work-page h1 em, .auth-page h1 em { color: #aa3c20; }
+.capsule-stage-count, .capsule-instructions { color: var(--ink); }
+.capsule-instructions { font-size: 10px; white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center; }
+.capsule-stage-status, .capsule-stage-count { font-size: 10px; }
+.mobile-nav { max-height: calc(100dvh - 110px); overflow-y: auto; }
+.footer-socials, .footer-social-edit, .resume-link-editor { min-width: 0; }
+.footer-email { max-width: 100%; overflow-wrap: anywhere; }
+.footer-email svg { flex-shrink: 0; }
+:where(button, a, input, textarea, select, [role="button"]):focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 6px var(--paper); }
+@media (max-width: 800px) {
+  .featured-grid { grid-template-columns: minmax(0, 1fr); }
+  .featured-grid > .featured-item { grid-column: 1; min-width: 0; }
+}
+@media (max-width: 560px) {
+  input, textarea, select, .resume-link-editor input { font-size: 16px; }
+  .mobile-menu-button, .footer-socials a, .archive-filters button, .contact-tabs button { min-height: 44px; min-width: 44px; }
+  .capsule-stage-count { top: 34px; right: 16px; }
+  .capsule-instructions { font-size: 9px; bottom: 12px; width: calc(100% - 32px); gap: 5px; }
+  .footer-socials.is-editing { width: 100%; }
+  .resume-link-editor { width: 100%; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition { transform: none !important; }
+}
+/* Reserve room for rotated decorative edges rather than clipping content. */
+.collage-small { right: 12px; }
+.tools-note { margin-right: 4px; }
+.about-collage .collage-sticker { right: 4px; }
+.capsule-crank-button > span, .capsule-shake-button > span { opacity: 1; font-size: 9px; }
